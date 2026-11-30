@@ -403,6 +403,9 @@ function Editor() {
             </a>
             <img src={"/images/logo(Original).png"} alt="" className='w-[72px] shrink-0' />
             <div className='h-6 w-px bg-white/15' />
+            <div className=' p-8 bg-white text-black ' >
+              Test
+            </div>
             <div data-tour="page-name-input" className='group cus-gradient relative min-w-0'>
               <input type='text' aria-label={t('navbar.pageTitle')} title={t('navbar.pageTitle')} value={title} className='w-[clamp(150px,22vw,300px)] max-w-full bg-transparent text-white text-[15px] font-medium truncate rounded-md border border-transparent group-hover:border-white/20 focus:border-highlight focus:outline-0 pl-2 pr-7 py-1' onChange={(e) => {
                 updateFileName(e.target.value)
