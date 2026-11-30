@@ -4,11 +4,12 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Support\Facades\Cache;
 
 /**
  * Dummy landing-page-builder API. No real database: pages live in the cache,
- * so edits made through save() persist until the cache is cleared.
+ * so edits made through save() persist until the file cache is cleared.
  */
 class LandingPageBuilderController extends Controller
 {
@@ -18,7 +19,7 @@ class LandingPageBuilderController extends Controller
     /** GET /landing-page-builder/get_landingpage_list - all pages, without the heavy page_content. */
     public function index(): JsonResponse
     {
-        $ids = array_values(array_unique(array_merge(self::DEFAULT_IDS, Cache::get($this->indexKey(), []))));
+        $ids = array_values(array_unique(array_merge(self::DEFAULT_IDS, $this->cache()->get($this->indexKey(), []))));
 
         $pages = array_map(function ($id) {
             $page = $this->load((string) $id);
@@ -51,8 +52,8 @@ class LandingPageBuilderController extends Controller
         }
         $page['modified'] = 1;
 
-        Cache::forever($this->key($id), $page);
-        Cache::forever($this->indexKey(), array_values(array_unique(array_merge(Cache::get($this->indexKey(), []), [$page['id']]))));
+        $this->cache()->forever($this->key($id), $page);
+        $this->cache()->forever($this->indexKey(), array_values(array_unique(array_merge($this->cache()->get($this->indexKey(), []), [$page['id']]))));
 
         return response()->json(['data' => [$page]]);
     }
@@ -60,9 +61,15 @@ class LandingPageBuilderController extends Controller
     /** DELETE /landing-page-builder/get_landingpage_data/{id} - reset to the default dummy page. */
     public function reset(string $id): JsonResponse
     {
-        Cache::forget($this->key($id));
+        $this->cache()->forget($this->key($id));
 
         return response()->json(['data' => [$this->load($id)]]);
+    }
+
+    /** File store on purpose: the dummy data must not depend on the app's DB-backed default cache. */
+    private function cache(): Repository
+    {
+        return Cache::store('file');
     }
 
     private function indexKey(): string
@@ -77,7 +84,7 @@ class LandingPageBuilderController extends Controller
 
     private function load(string $id): array
     {
-        return Cache::get($this->key($id)) ?? $this->dummy($id);
+        return $this->cache()->get($this->key($id)) ?? $this->dummy($id);
     }
 
     private function dummy(string $id): array
