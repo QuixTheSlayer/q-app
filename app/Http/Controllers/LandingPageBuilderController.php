@@ -12,6 +12,24 @@ use Illuminate\Support\Facades\Cache;
  */
 class LandingPageBuilderController extends Controller
 {
+    /** Ids that exist by default in the dummy data. */
+    private const DEFAULT_IDS = [1, 2, 3, 4, 5];
+
+    /** GET /landing-page-builder/get_landingpage_list - all pages, without the heavy page_content. */
+    public function index(): JsonResponse
+    {
+        $ids = array_values(array_unique(array_merge(self::DEFAULT_IDS, Cache::get($this->indexKey(), []))));
+
+        $pages = array_map(function ($id) {
+            $page = $this->load((string) $id);
+            unset($page['page_content']);
+
+            return $page;
+        }, $ids);
+
+        return response()->json(['data' => $pages]);
+    }
+
     /** GET /landing-page-builder/get_landingpage_data/{id} */
     public function show(string $id): JsonResponse
     {
@@ -34,6 +52,7 @@ class LandingPageBuilderController extends Controller
         $page['modified'] = 1;
 
         Cache::forever($this->key($id), $page);
+        Cache::forever($this->indexKey(), array_values(array_unique(array_merge(Cache::get($this->indexKey(), []), [$page['id']]))));
 
         return response()->json(['data' => [$page]]);
     }
@@ -44,6 +63,11 @@ class LandingPageBuilderController extends Controller
         Cache::forget($this->key($id));
 
         return response()->json(['data' => [$this->load($id)]]);
+    }
+
+    private function indexKey(): string
+    {
+        return 'landing_page_builder.index';
     }
 
     private function key(string $id): string
