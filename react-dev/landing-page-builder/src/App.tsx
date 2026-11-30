@@ -27,7 +27,9 @@ const pageMap: Record<string, React.ComponentType> = {
   '/landing-page-builder/editor': Editor,
   '/landing-page-builder/preview': Preview,
   '/landing-page-builder/capture-render': CaptureRender,
-  '/landing-page-builder':Editor
+  '/landing-page-builder': Editor,
+  '/': TestPage
+
 }
 
 
@@ -97,13 +99,13 @@ function App() {
     windowMs: 3000,
     onDuplicate: ({ url, method, count, abortReq }) => {
 
-      if(count < 10) return;
+      if (count < 10) return;
       // toast.warning("Detected duplicated same request, please try again later!")
 
       abortReq()
 
-     return Promise.resolve()
-    
+      return Promise.resolve()
+
     },
   })
 
@@ -163,10 +165,10 @@ export default App
 
 if (import.meta.env.PROD) {
   console.log = () => { }
-  console.error = ()=> {}
-  console.warn =()=> {}
-  console.table =()=> {}
-  window.alert = ()=>{}
+  console.error = () => { }
+  console.warn = () => { }
+  console.table = () => { }
+  window.alert = () => { }
 
   // stub fetch in production to a no-op that matches the Fetch API signature
 
