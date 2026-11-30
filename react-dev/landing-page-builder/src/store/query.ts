@@ -39,7 +39,7 @@ export const editorQuery = createApi({
 		 * Get data for landing page Editor and Preview
 		 */
 		getPageData: builder.query<PageFile, string>({
-			query: () => `get_landingpage_data/${pageId}`,
+			query: (id) => `get_landingpage_data/${id??pageId}`,
 			transformResponse: async (
 				response: {
 					data: [PageQueryData];

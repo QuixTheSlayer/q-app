@@ -1,20 +1,30 @@
-@php
-    // Built frontend lives in public/js/landing-page-builder/<build>/; current.txt names the active build.
-    $build = trim(@file_get_contents(public_path('js/landing-page-builder/current.txt')) ?: '');
-    $base = asset('js/landing-page-builder');
+
+
+ @php
+    $base = 'js/landing-page-builder';
+    $marker = public_path("$base/current.txt");
+    $dir = is_file($marker) ? trim(file_get_contents($marker)) : null;
+
+    if (! $dir || ! preg_match('/^[a-z0-9-]+$/', $dir) || ! is_file(public_path("$base/$dir/index.js"))) {
+        // Fallback: newest build folder (IDs sort by their timestamp prefix)
+        $dir = collect(glob(public_path("$base/*"), GLOB_ONLYDIR))
+            ->map(fn ($p) => basename($p))
+            ->filter(fn ($n) => is_file(public_path("$base/$n/index.js")))
+            ->sort()
+            ->last();
+    }
+
+    if (! $dir) {
+        report(new RuntimeException('Landing page builder build not found'));
+    }
 @endphp
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="csrf-token" content="{{ csrf_token() }}" />
-    <link rel="icon" type="image/svg+xml" href="{{ $base }}/vite.svg" />
-    <title>Landing Page Builder</title>
-    <script type="module" crossorigin src="{{ $base }}/{{ $build }}/index.js"></script>
-    <link rel="stylesheet" crossorigin href="{{ $base }}/{{ $build }}/style.css">
-  </head>
-  <body>
-    <div id="root"></div>
-  </body>
-</html>
+
+@if ($dir)
+    <link rel="stylesheet" crossorigin href="{{ asset("$base/$dir/style.css") }}">
+    <script type="module" crossorigin src="{{ asset("$base/$dir/index.js") }}"></script>
+@endif
+
+
+
+<div id="landing-page-builder">
+</div>
