@@ -58,7 +58,7 @@ import { applyCodePolicy, codeForReview } from '@/utils/security/codePolicy'
 
 function Editor() {
   const { t } = useTranslation('common')
-  const { isLoading, isSuccess, data, error } = useGetPageDataQuery('')
+  const { isLoading, isSuccess, data, error } = useGetPageDataQuery('1')
   const { savePage, savingProcess } = useSavePage()
   const [title, setTitle] = useState<string>(data?.title ?? t('navbar.untitled'))
 
