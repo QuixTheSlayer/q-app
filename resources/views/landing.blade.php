@@ -26,4 +26,6 @@
 
 
 
-<div id="landing-page-builder"></div>
+<div id="landing-page-builder">
+    new Page
+</div>
