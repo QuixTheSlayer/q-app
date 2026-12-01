@@ -2,7 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::get('lp-builder/landing-page-builder/{id}', fn () => view('landing'))->whereNumber('id');
+Route::get('/lp-builder/landing-page-builder/{id}', fn () => view('landing'))->whereNumber('id');
 
 Route::prefix('lp-builder/landing-page-builder')->controller(\App\Http\Controllers\LandingPageBuilderController::class)->group(function () {
     Route::get('get_landingpage_list', 'index');
