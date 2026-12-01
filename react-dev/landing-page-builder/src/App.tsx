@@ -27,7 +27,7 @@ const pageMap: Record<string, React.ComponentType> = {
   '/landing-page-builder/editor': Editor,
   '/landing-page-builder/preview': Preview,
   '/landing-page-builder/capture-render': CaptureRender,
-  '/landing-page-builder/landing-page-builder': Editor,
+  '/lp-builder/landing-page-builder': Editor,
   '/': TestPage
 
 }
